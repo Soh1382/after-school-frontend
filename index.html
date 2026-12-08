@@ -12,8 +12,22 @@
   </head>
   <body>
     <div id="app">
-      <h1>{{ siteName }}</h1>
-      <p>Book your favourite after-school lessons.</p>
+      <header class="navbar">
+        <h1>
+          <i class="fa-solid fa-graduation-cap"></i>
+          {{ siteName }}
+        </h1>
+
+        <button class="cart-button" disabled>
+          <i class="fa-solid fa-cart-shopping"></i>
+          Cart (0)
+        </button>
+      </header>
+
+      <section class="hero">
+        <h2>Learning beyond the classroom.</h2>
+        <p>Discover exciting after-school lessons and activities near you.</p>
+      </section>
 
       <main>
         <h2>Explore our lessons</h2>
