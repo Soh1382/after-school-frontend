@@ -5,11 +5,43 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>AfterSchool Academy</title>
     <link rel="stylesheet" href="style.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
   </head>
   <body>
     <div id="app">
       <h1>{{ siteName }}</h1>
       <p>Book your favourite after-school lessons.</p>
+
+      <main>
+        <h2>Explore our lessons</h2>
+
+        <p>{{ lessons.length }} lessons available</p>
+
+        <div class="lesson-grid">
+          <article
+            class="lesson-card"
+            v-for="lesson in lessons"
+            :key="lesson._id"
+          >
+            <div class="lesson-icon">
+              <i :class="lesson.icon"></i>
+            </div>
+
+            <h3>{{ lesson.topic }}</h3>
+
+            <p>Location: {{ lesson.location }}</p>
+
+            <p class="price">£{{ lesson.price }}</p>
+
+            <p>Available spaces: {{ lesson.space }}</p>
+
+            <button class="add-button" disabled>Add to Cart</button>
+          </article>
+        </div>
+      </main>
     </div>
     <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <script src="app.js"></script>
