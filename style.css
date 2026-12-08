@@ -104,3 +104,41 @@ button:disabled {
 .lesson-card:hover {
   box-shadow: 0 5px 18px rgba(0, 0, 0, 0.12);
 }
+
+.sort-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background-color: white;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.sort-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sort-group label {
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.sort-group select {
+  padding: 10px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background-color: #f8fafc;
+  color: #1e293b;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sort-group select:focus {
+  outline: 2px solid #4338ca;
+  outline-offset: 2px;
+}

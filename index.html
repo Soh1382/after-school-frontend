@@ -34,10 +34,32 @@
 
         <p>{{ lessons.length }} lessons available</p>
 
+        <div class="sort-controls">
+          <div class="sort-group">
+            <label for="sortBy">Sort by:</label>
+
+            <select id="sortBy" v-model="sortBy">
+              <option value="topic">Subject</option>
+              <option value="location">Location</option>
+              <option value="price">Price</option>
+              <option value="space">Available Spaces</option>
+            </select>
+          </div>
+
+          <div class="sort-group">
+            <label for="sortOrder">Sort order:</label>
+
+            <select id="sortOrder" v-model="sortOrder">
+              <option value="ascending">Ascending</option>
+              <option value="descending">Descending</option>
+            </select>
+          </div>
+        </div>
+
         <div class="lesson-grid">
           <article
             class="lesson-card"
-            v-for="lesson in lessons"
+            v-for="lesson in sortedLessons"
             :key="lesson._id"
           >
             <div class="lesson-icon">

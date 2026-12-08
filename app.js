@@ -2,6 +2,8 @@ const app = Vue.createApp({
   data() {
     return {
       siteName: "AfterSchool Academy",
+      sortBy: "topic",
+      sortOrder: "ascending",
       lessons: [
         {
           _id: "1",
@@ -85,6 +87,25 @@ const app = Vue.createApp({
         },
       ],
     };
+  },
+  computed: {
+    sortedLessons() {
+      return [...this.lessons].sort((a, b) => {
+        let comparison;
+
+        if (typeof a[this.sortBy] === "string") {
+          comparison = a[this.sortBy].localeCompare(b[this.sortBy]);
+        } else {
+          comparison = a[this.sortBy] - b[this.sortBy];
+        }
+
+        if (this.sortOrder === "ascending") {
+          return comparison;
+        } else {
+          return -comparison;
+        }
+      });
+    },
   },
 });
 
