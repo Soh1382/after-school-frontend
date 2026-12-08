@@ -6,6 +6,9 @@ const app = Vue.createApp({
       sortOrder: "ascending",
       cart: [],
       showCart: false,
+      customerName: "",
+      customerPhone: "",
+      orderMessage: "",
       lessons: [
         {
           _id: "1",
@@ -120,11 +123,24 @@ const app = Vue.createApp({
         0,
       );
     },
+
+    isNameValid() {
+      return /^[A-Za-z]+$/.test(this.customerName);
+    },
+
+    isPhoneValid() {
+      return /^[0-9]+$/.test(this.customerPhone);
+    },
+
+    canCheckout() {
+      return this.isNameValid && this.isPhoneValid && this.cartCount > 0;
+    },
   },
 
   methods: {
     addToCart(lesson) {
       if (lesson.space > 0) {
+        this.orderMessage = "";
         const existingItem = this.cart.find(
           (item) => item.lesson._id === lesson._id,
         );
@@ -167,6 +183,39 @@ const app = Vue.createApp({
       if (this.cart.length === 0) {
         this.showCart = false;
       }
+    },
+
+    buildOrder() {
+      return {
+        name: this.customerName,
+        phone: this.customerPhone,
+
+        lessonIDs: this.cart.flatMap((item) =>
+          Array(item.quantity).fill(item.lesson._id),
+        ),
+
+        spaces: this.cartCount,
+      };
+    },
+
+    checkout() {
+      if (!this.canCheckout) {
+        return;
+      }
+
+      const order = this.buildOrder();
+
+      this.orderMessage =
+        "Thank you, " +
+        order.name +
+        "! Your order for " +
+        order.spaces +
+        " space(s) was successful.";
+
+      this.cart = [];
+      this.customerName = "";
+      this.customerPhone = "";
+      this.showCart = false;
     },
   },
 });

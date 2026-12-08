@@ -192,3 +192,75 @@ button:disabled {
 .cart-summary h3 {
   margin-top: 0;
 }
+
+.checkout-form {
+  background-color: white;
+  padding: 25px;
+  margin-top: 25px;
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.checkout-form h2 {
+  margin-top: 0;
+  color: #1e293b;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.form-group input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 16px;
+  font-family: inherit;
+  background-color: #f8fafc;
+}
+
+.form-group input:focus {
+  outline: 2px solid #4338ca;
+  outline-offset: 1px;
+}
+
+.error-message {
+  color: #dc2626;
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+.checkout-button {
+  width: 100%;
+  background-color: #4338ca;
+  color: white;
+  border: none;
+  padding: 15px;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.checkout-button:hover:not(:disabled) {
+  background-color: #3730a3;
+}
+
+.success-message {
+  background-color: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 25px;
+}
+
+.success-message i {
+  margin-right: 8px;
+}
