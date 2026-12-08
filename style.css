@@ -142,3 +142,53 @@ button:disabled {
   outline: 2px solid #4338ca;
   outline-offset: 2px;
 }
+
+.cart-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background-color: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.08);
+}
+
+.cart-details h3 {
+  margin-top: 0;
+  color: #4338ca;
+}
+
+.cart-details p {
+  color: #475569;
+}
+
+.remove-button {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 12px 18px;
+  border-radius: 8px;
+}
+
+.remove-button:hover {
+  background-color: #b91c1c;
+}
+
+.cart-summary {
+  background-color: white;
+  padding: 24px;
+  border-radius: 12px;
+  margin-top: 25px;
+  border-left: 5px solid #4338ca;
+}
+
+.cart-summary h2 {
+  color: #4338ca;
+}
+
+.cart-summary h3 {
+  margin-top: 0;
+}

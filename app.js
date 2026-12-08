@@ -90,6 +90,7 @@ const app = Vue.createApp({
       ],
     };
   },
+
   computed: {
     sortedLessons() {
       return [...this.lessons].sort((a, b) => {
@@ -112,7 +113,15 @@ const app = Vue.createApp({
     cartCount() {
       return this.cart.reduce((total, item) => total + item.quantity, 0);
     },
+
+    cartTotal() {
+      return this.cart.reduce(
+        (total, item) => total + item.lesson.price * item.quantity,
+        0,
+      );
+    },
   },
+
   methods: {
     addToCart(lesson) {
       if (lesson.space > 0) {
@@ -130,6 +139,33 @@ const app = Vue.createApp({
         }
 
         lesson.space--;
+      }
+    },
+
+    toggleCart() {
+      if (this.cartCount > 0) {
+        this.showCart = !this.showCart;
+      }
+    },
+
+    removeFromCart(item) {
+      const index = this.cart.findIndex(
+        (entry) => entry.lesson._id === item.lesson._id,
+      );
+
+      if (index === -1) {
+        return;
+      }
+
+      item.lesson.space++;
+      item.quantity--;
+
+      if (item.quantity === 0) {
+        this.cart.splice(index, 1);
+      }
+
+      if (this.cart.length === 0) {
+        this.showCart = false;
       }
     },
   },
