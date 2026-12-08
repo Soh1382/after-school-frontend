@@ -1,1 +1,9 @@
-console.log("AfterSchool Academy is running");
+const app = Vue.createApp({
+  data() {
+    return {
+      siteName: "AfterSchool Academy",
+    };
+  },
+});
+
+app.mount("#app");
