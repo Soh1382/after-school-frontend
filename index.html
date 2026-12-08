@@ -20,7 +20,7 @@
 
         <button class="cart-button" disabled>
           <i class="fa-solid fa-cart-shopping"></i>
-          Cart (0)
+          Cart ({{ cartCount }})
         </button>
       </header>
 
@@ -74,7 +74,13 @@
 
             <p>Available spaces: {{ lesson.space }}</p>
 
-            <button class="add-button" disabled>Add to Cart</button>
+            <button
+              class="add-button"
+              v-on:click="addToCart(lesson)"
+              :disabled="lesson.space <= 0"
+            >
+              Add to Cart
+            </button>
           </article>
         </div>
       </main>

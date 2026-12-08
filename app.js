@@ -4,6 +4,8 @@ const app = Vue.createApp({
       siteName: "AfterSchool Academy",
       sortBy: "topic",
       sortOrder: "ascending",
+      cart: [],
+      showCart: false,
       lessons: [
         {
           _id: "1",
@@ -105,6 +107,30 @@ const app = Vue.createApp({
           return -comparison;
         }
       });
+    },
+
+    cartCount() {
+      return this.cart.reduce((total, item) => total + item.quantity, 0);
+    },
+  },
+  methods: {
+    addToCart(lesson) {
+      if (lesson.space > 0) {
+        const existingItem = this.cart.find(
+          (item) => item.lesson._id === lesson._id,
+        );
+
+        if (existingItem) {
+          existingItem.quantity++;
+        } else {
+          this.cart.push({
+            lesson: lesson,
+            quantity: 1,
+          });
+        }
+
+        lesson.space--;
+      }
     },
   },
 });
