@@ -12,7 +12,12 @@ const app = Vue.createApp({
       isSubmitting: false,
       checkoutError: "",
       checkoutBlocked: false,
-      apiBase: "http://localhost:3000",
+      apiBase:
+        window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"
+          ? "http://localhost:3000"
+          : "https://m00984626-after-school.onrender.com",
+
       isLoading: false,
       loadError: "",
       lessons: [],
