@@ -20,13 +20,18 @@ const app = Vue.createApp({
 
       isLoading: false,
       loadError: "",
+      searchTerm: "",
+      appliedSearch: "",
+      searchResultIds: null,
+      isSearching: false,
+      searchError: "",
       lessons: [],
     };
   },
 
   computed: {
     sortedLessons() {
-      return [...this.lessons].sort((a, b) => {
+      return [...this.visibleLessons].sort((a, b) => {
         let comparison;
 
         if (typeof a[this.sortBy] === "string") {
@@ -69,6 +74,16 @@ const app = Vue.createApp({
         this.cartCount > 0 &&
         !this.isSubmitting &&
         !this.checkoutBlocked
+      );
+    },
+
+    visibleLessons() {
+      if (this.searchResultIds === null) {
+        return this.lessons;
+      }
+
+      return this.lessons.filter((lesson) =>
+        this.searchResultIds.includes(lesson._id),
       );
     },
   },
@@ -232,6 +247,7 @@ const app = Vue.createApp({
       this.customerName = "";
       this.customerPhone = "";
       this.showCart = false;
+      this.clearSearch();
     },
 
     async fetchLessons() {
@@ -253,6 +269,42 @@ const app = Vue.createApp({
       } finally {
         this.isLoading = false;
       }
+    },
+
+    async searchLessons() {
+      if (this.isSearching || this.isLoading || this.loadError) return;
+
+      this.isSearching = true;
+      this.searchError = "";
+
+      try {
+        const query = this.searchTerm.trim();
+
+        const response = await fetch(
+          `${this.apiBase}/lessons/search?q=${encodeURIComponent(query)}`,
+        );
+
+        if (!response.ok) {
+          throw new Error("Search request failed");
+        }
+
+        const results = await response.json();
+
+        this.searchResultIds = results.map((lesson) => lesson._id);
+        this.appliedSearch = query;
+      } catch (error) {
+        this.searchError = "Unable to search. Please try again.";
+        console.error(error);
+      } finally {
+        this.isSearching = false;
+      }
+    },
+
+    clearSearch() {
+      this.searchTerm = "";
+      this.appliedSearch = "";
+      this.searchResultIds = null;
+      this.searchError = "";
     },
   },
 });

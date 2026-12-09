@@ -21,7 +21,7 @@
         <button
           class="cart-button"
           v-on:click="toggleCart"
-          :disabled="cartCount === 0 || isSubmitting || checkoutBlocked"
+          :disabled="cartCount === 0 || isSubmitting || checkoutBlocked || isSearching"
         >
           <i class="fa-solid fa-cart-shopping"></i>
 
@@ -43,7 +43,69 @@
       <main v-if="!showCart">
         <h2>Explore our lessons</h2>
 
-        <p>{{ lessons.length }} lessons available</p>
+        <form class="search-controls" v-on:submit.prevent="searchLessons">
+          <input
+            type="search"
+            v-model="searchTerm"
+            placeholder="Search subjects, locations, prices or spaces..."
+            aria-label="Search lessons"
+            :disabled="isSearching"
+          />
+
+          <button
+            class="search-button"
+            type="submit"
+            :disabled="isSearching || isLoading || !!loadError"
+          >
+            <i class="fa-solid fa-magnifying-glass"></i>
+            Search
+          </button>
+
+          <button
+            class="clear-search-button"
+            type="button"
+            v-on:click="clearSearch"
+            :disabled="isSearching"
+          >
+            Clear
+          </button>
+        </form>
+
+        <p class="loading-message" v-if="isSearching">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          Searching lessons...
+        </p>
+
+        <p class="api-error" v-if="searchError" role="alert">
+          {{ searchError }}
+        </p>
+
+        <div
+          class="no-results"
+          v-if="searchResultIds !== null &&
+         sortedLessons.length === 0 &&
+         !isSearching &&
+         !searchError"
+        >
+          <i class="fa-solid fa-magnifying-glass"></i>
+
+          <h3>No matching lessons found</h3>
+
+          <p>
+            Try searching for a different subject, location, price or number of
+            spaces.
+          </p>
+
+          <button class="show-all-button" v-on:click="clearSearch">
+            Show All Lessons
+          </button>
+        </div>
+
+        <p>
+          Showing {{ sortedLessons.length }} of {{ lessons.length }} lessons
+        </p>
+
+        <p v-if="appliedSearch">Search results for: "{{ appliedSearch }}"</p>
 
         <div class="sort-controls">
           <div class="sort-group">
