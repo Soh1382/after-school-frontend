@@ -21,7 +21,7 @@
         <button
           class="cart-button"
           v-on:click="toggleCart"
-          :disabled="cartCount === 0"
+          :disabled="cartCount === 0 || isSubmitting || checkoutBlocked"
         >
           <i class="fa-solid fa-cart-shopping"></i>
 
@@ -133,7 +133,11 @@
             </strong>
           </div>
 
-          <button class="remove-button" v-on:click="removeFromCart(item)">
+          <button
+            class="remove-button"
+            v-on:click="removeFromCart(item)"
+            :disabled="isSubmitting || checkoutBlocked"
+          >
             Remove One Space
           </button>
         </article>
@@ -158,6 +162,7 @@
               v-model="customerName"
               autocomplete="name"
               placeholder="Enter your name"
+              :disabled="isSubmitting || checkoutBlocked"
             />
 
             <p class="error-message" v-if="customerName && !isNameValid">
@@ -174,6 +179,7 @@
               v-model="customerPhone"
               autocomplete="tel"
               placeholder="Enter your phone number"
+              :disabled="isSubmitting || checkoutBlocked"
             />
 
             <p class="error-message" v-if="customerPhone && !isPhoneValid">
@@ -181,12 +187,21 @@
             </p>
           </div>
 
+          <p class="api-error" v-if="checkoutError" role="alert">
+            {{ checkoutError }}
+          </p>
+
           <button
             class="checkout-button"
             type="submit"
             :disabled="!canCheckout"
           >
-            Checkout — £{{ cartTotal.toFixed(2) }}
+            <span v-if="isSubmitting">
+              <i class="fa-solid fa-spinner fa-spin"></i>
+              Processing order...
+            </span>
+
+            <span v-else> Checkout — £{{ cartTotal.toFixed(2) }} </span>
           </button>
         </form>
       </section>

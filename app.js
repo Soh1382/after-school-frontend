@@ -9,6 +9,9 @@ const app = Vue.createApp({
       customerName: "",
       customerPhone: "",
       orderMessage: "",
+      isSubmitting: false,
+      checkoutError: "",
+      checkoutBlocked: false,
       apiBase: "http://localhost:3000",
       isLoading: false,
       loadError: "",
@@ -55,7 +58,13 @@ const app = Vue.createApp({
     },
 
     canCheckout() {
-      return this.isNameValid && this.isPhoneValid && this.cartCount > 0;
+      return (
+        this.isNameValid &&
+        this.isPhoneValid &&
+        this.cartCount > 0 &&
+        !this.isSubmitting &&
+        !this.checkoutBlocked
+      );
     },
   },
 
@@ -85,12 +94,20 @@ const app = Vue.createApp({
     },
 
     toggleCart() {
+      if (this.isSubmitting || this.checkoutBlocked) {
+        return;
+      }
+
       if (this.cartCount > 0) {
         this.showCart = !this.showCart;
       }
     },
 
     removeFromCart(item) {
+      if (this.isSubmitting || this.checkoutBlocked) {
+        return;
+      }
+
       const index = this.cart.findIndex(
         (entry) => entry.lesson._id === item.lesson._id,
       );
@@ -124,19 +141,87 @@ const app = Vue.createApp({
       };
     },
 
-    checkout() {
-      if (!this.canCheckout) {
-        return;
+    async checkout() {
+      if (!this.canCheckout) return;
+
+      this.isSubmitting = true;
+      this.checkoutError = "";
+
+      let orderSaved = false;
+
+      try {
+        const order = this.buildOrder();
+        const response = await this.submitOrder(order);
+
+        if (response.status === 400 || response.status === 409) {
+          this.checkoutError =
+            "Invalid order or insufficient availability. Please review your cart.";
+          return;
+        }
+
+        if (!response.ok) {
+          throw new Error("Order request failed");
+        }
+
+        orderSaved = true;
+
+        for (const item of this.cart) {
+          await this.updateLessonSpace(item);
+        }
+
+        this.completeCheckout(order);
+      } catch (error) {
+        console.error(error);
+        this.checkoutBlocked = true;
+
+        this.checkoutError = orderSaved
+          ? "Order saved, but availability updates could not be confirmed. Do not submit again."
+          : "Order status could not be confirmed. Do not submit again.";
+      } finally {
+        this.isSubmitting = false;
       }
+    },
 
-      const order = this.buildOrder();
+    async submitOrder(order) {
+      return await fetch(`${this.apiBase}/orders`, {
+        method: "POST",
 
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+        body: JSON.stringify(order),
+      });
+    },
+
+    async updateLessonSpace(item) {
+      const response = await fetch(
+        `${this.apiBase}/lessons/${item.lesson._id}`,
+        {
+          method: "PUT",
+
+          headers: {
+            "Content-Type": "application/json",
+          },
+
+          body: JSON.stringify({
+            space: item.lesson.space,
+          }),
+        },
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to update lesson");
+      }
+    },
+
+    completeCheckout(order) {
       this.orderMessage =
         "Thank you, " +
         order.name +
         "! Your order for " +
         order.spaces +
-        " space(s) was successful.";
+        " space(s) was submitted successfully.";
 
       this.cart = [];
       this.customerName = "";
