@@ -370,3 +370,54 @@ button:disabled {
 .show-all-button:hover:not(:disabled) {
   background-color: #3730a3;
 }
+
+.teacher-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  background-color: white;
+  padding: 18px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+}
+
+.teacher-controls label {
+  font-weight: bold;
+  color: #4338ca;
+}
+
+.teacher-controls select {
+  flex: 1;
+  min-width: 180px;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 15px;
+  background-color: #f8fafc;
+}
+
+.teacher-info {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  background-color: #e0e7ff;
+  color: #4338ca;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.teacher-info i {
+  font-size: 35px;
+}
+
+.teacher-info h3,
+.teacher-info p {
+  margin: 5px 0;
+}
+
+.lesson-teacher {
+  color: #64748b;
+  font-size: 14px;
+}

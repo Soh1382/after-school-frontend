@@ -71,6 +71,51 @@
           </button>
         </form>
 
+        <div class="teacher-controls">
+          <label for="teacherSelect">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            Select a Teacher:
+          </label>
+
+          <select
+            id="teacherSelect"
+            v-model="selectedTeacherId"
+            :disabled="isLoadingTeachers || isSearching"
+          >
+            <option value="">All Teachers</option>
+
+            <option
+              v-for="teacher in teachers"
+              :key="teacher._id"
+              :value="teacher._id"
+            >
+              {{ teacher.firstName }} {{ teacher.lastName }}
+            </option>
+          </select>
+        </div>
+
+        <div class="teacher-info" v-if="selectedTeacher">
+          <i class="fa-solid fa-user-graduate"></i>
+
+          <div>
+            <h3>
+              {{ selectedTeacher.firstName }} {{ selectedTeacher.lastName }}
+            </h3>
+
+            <p>Teaches {{ selectedTeacher.lessonIDs.length }} lesson(s)</p>
+          </div>
+        </div>
+
+        <p class="loading-message" v-if="isLoadingTeachers">
+          Loading teachers...
+        </p>
+
+        <div class="api-error" v-if="teacherError">
+          <p>{{ teacherError }}</p>
+
+          <button type="button" v-on:click="fetchTeachers">Try Again</button>
+        </div>
+
         <p class="loading-message" v-if="isSearching">
           <i class="fa-solid fa-spinner fa-spin"></i>
           Searching lessons...
@@ -80,23 +125,14 @@
           {{ searchError }}
         </p>
 
-        <div
-          class="no-results"
-          v-if="searchResultIds !== null &&
-         sortedLessons.length === 0 &&
-         !isSearching &&
-         !searchError"
-        >
+        <div class="no-results" v-if="showNoResults">
           <i class="fa-solid fa-magnifying-glass"></i>
 
           <h3>No matching lessons found</h3>
 
-          <p>
-            Try searching for a different subject, location, price or number of
-            spaces.
-          </p>
+          <p>Try a different search term or select another teacher.</p>
 
-          <button class="show-all-button" v-on:click="clearSearch">
+          <button class="show-all-button" v-on:click="clearFilters">
             Show All Lessons
           </button>
         </div>
@@ -159,6 +195,11 @@
             <h3>{{ lesson.topic }}</h3>
 
             <p>Location: {{ lesson.location }}</p>
+
+            <p class="lesson-teacher">
+              <i class="fa-solid fa-user"></i>
+              Teacher: {{ getTeacherNames(lesson._id) }}
+            </p>
 
             <p class="price">£{{ lesson.price }}</p>
 

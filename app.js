@@ -25,6 +25,10 @@ const app = Vue.createApp({
       searchResultIds: null,
       isSearching: false,
       searchError: "",
+      teachers: [],
+      selectedTeacherId: "",
+      isLoadingTeachers: false,
+      teacherError: "",
       lessons: [],
     };
   },
@@ -78,18 +82,44 @@ const app = Vue.createApp({
     },
 
     visibleLessons() {
-      if (this.searchResultIds === null) {
-        return this.lessons;
+      let results = this.lessons;
+
+      if (this.searchResultIds !== null) {
+        results = results.filter((lesson) =>
+          this.searchResultIds.includes(lesson._id),
+        );
       }
 
-      return this.lessons.filter((lesson) =>
-        this.searchResultIds.includes(lesson._id),
+      if (this.selectedTeacher) {
+        results = results.filter((lesson) =>
+          this.selectedTeacher.lessonIDs.includes(lesson._id),
+        );
+      }
+
+      return results;
+    },
+
+    selectedTeacher() {
+      return this.teachers.find(
+        (teacher) => teacher._id === this.selectedTeacherId,
+      );
+    },
+
+    showNoResults() {
+      return (
+        (this.searchResultIds !== null || this.selectedTeacherId !== "") &&
+        this.sortedLessons.length === 0 &&
+        !this.isSearching &&
+        !this.searchError &&
+        !this.isLoading &&
+        !this.loadError
       );
     },
   },
 
   mounted() {
     this.fetchLessons();
+    this.fetchTeachers();
   },
 
   methods: {
@@ -247,7 +277,7 @@ const app = Vue.createApp({
       this.customerName = "";
       this.customerPhone = "";
       this.showCart = false;
-      this.clearSearch();
+      this.clearFilters();
     },
 
     async fetchLessons() {
@@ -305,6 +335,47 @@ const app = Vue.createApp({
       this.appliedSearch = "";
       this.searchResultIds = null;
       this.searchError = "";
+    },
+
+    async fetchTeachers() {
+      if (this.isLoadingTeachers) return;
+
+      this.isLoadingTeachers = true;
+      this.teacherError = "";
+
+      try {
+        const response = await fetch(`${this.apiBase}/teachers`);
+
+        if (!response.ok) {
+          throw new Error("Failed to retrieve teachers");
+        }
+
+        this.teachers = await response.json();
+      } catch (error) {
+        console.error(error);
+        this.teacherError = "Unable to load teachers.";
+      } finally {
+        this.isLoadingTeachers = false;
+      }
+    },
+
+    clearFilters() {
+      this.clearSearch();
+      this.selectedTeacherId = "";
+    },
+
+    getTeacherNames(lessonId) {
+      const matchingTeachers = this.teachers.filter((teacher) =>
+        teacher.lessonIDs.includes(lessonId),
+      );
+
+      if (matchingTeachers.length === 0) {
+        return "Not assigned";
+      }
+
+      return matchingTeachers
+        .map((teacher) => teacher.firstName + " " + teacher.lastName)
+        .join(", ");
     },
   },
 });
