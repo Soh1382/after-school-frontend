@@ -9,88 +9,10 @@ const app = Vue.createApp({
       customerName: "",
       customerPhone: "",
       orderMessage: "",
-      lessons: [
-        {
-          _id: "1",
-          topic: "Maths",
-          location: "Hendon",
-          price: 40,
-          space: 5,
-          icon: "fa-solid fa-calculator",
-        },
-        {
-          _id: "2",
-          topic: "English",
-          location: "Colindale",
-          price: 35,
-          space: 5,
-          icon: "fa-solid fa-book-open",
-        },
-        {
-          _id: "3",
-          topic: "Science",
-          location: "Finchley",
-          price: 50,
-          space: 5,
-          icon: "fa-solid fa-flask",
-        },
-        {
-          _id: "4",
-          topic: "Coding",
-          location: "Brent Cross",
-          price: 60,
-          space: 5,
-          icon: "fa-solid fa-code",
-        },
-        {
-          _id: "5",
-          topic: "Football",
-          location: "Hendon",
-          price: 45,
-          space: 5,
-          icon: "fa-solid fa-futbol",
-        },
-        {
-          _id: "6",
-          topic: "Basketball",
-          location: "Wembley",
-          price: 40,
-          space: 5,
-          icon: "fa-solid fa-basketball",
-        },
-        {
-          _id: "7",
-          topic: "Art",
-          location: "Camden",
-          price: 30,
-          space: 5,
-          icon: "fa-solid fa-palette",
-        },
-        {
-          _id: "8",
-          topic: "Music",
-          location: "Edgware",
-          price: 55,
-          space: 5,
-          icon: "fa-solid fa-music",
-        },
-        {
-          _id: "9",
-          topic: "Geography",
-          location: "Barnet",
-          price: 35,
-          space: 5,
-          icon: "fa-solid fa-earth-europe",
-        },
-        {
-          _id: "10",
-          topic: "Drama",
-          location: "Golders Green",
-          price: 45,
-          space: 5,
-          icon: "fa-solid fa-masks-theater",
-        },
-      ],
+      apiBase: "http://localhost:3000",
+      isLoading: false,
+      loadError: "",
+      lessons: [],
     };
   },
 
@@ -135,6 +57,10 @@ const app = Vue.createApp({
     canCheckout() {
       return this.isNameValid && this.isPhoneValid && this.cartCount > 0;
     },
+  },
+
+  mounted() {
+    this.fetchLessons();
   },
 
   methods: {
@@ -216,6 +142,27 @@ const app = Vue.createApp({
       this.customerName = "";
       this.customerPhone = "";
       this.showCart = false;
+    },
+
+    async fetchLessons() {
+      this.isLoading = true;
+      this.loadError = "";
+
+      try {
+        const response = await fetch(`${this.apiBase}/lessons`);
+
+        if (!response.ok) {
+          throw new Error("Failed to retrieve lessons");
+        }
+
+        this.lessons = await response.json();
+      } catch (error) {
+        console.error(error);
+
+        this.loadError = "Unable to load lessons. Please try again.";
+      } finally {
+        this.isLoading = false;
+      }
     },
   },
 });

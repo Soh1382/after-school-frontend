@@ -67,14 +67,31 @@
           </div>
         </div>
 
-        <div class="lesson-grid">
+        <p class="loading-message" v-if="isLoading">
+          <i class="fa-solid fa-spinner fa-spin"></i>
+          Loading lessons...
+        </p>
+
+        <div class="api-error" v-if="loadError">
+          <p>{{ loadError }}</p>
+
+          <button v-on:click="fetchLessons" :disabled="isLoading">
+            Try Again
+          </button>
+        </div>
+
+        <div class="lesson-grid" v-if="!isLoading && !loadError">
           <article
             class="lesson-card"
             v-for="lesson in sortedLessons"
             :key="lesson._id"
           >
             <div class="lesson-icon">
-              <i :class="lesson.icon"></i>
+              <img
+                :src="apiBase + '/images/' + lesson.image"
+                :alt="lesson.topic + ' lesson'"
+                class="lesson-image"
+              />
             </div>
 
             <h3>{{ lesson.topic }}</h3>
